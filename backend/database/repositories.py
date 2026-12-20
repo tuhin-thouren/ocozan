@@ -1,19 +1,11 @@
-"""Data access layer: every value reaches SQLite through `?` placeholders.
-
-Dynamic queries are assembled only from static, hard-coded SQL fragments (column names come
-from fixed whitelists, never from request data); all request-derived values are bound parameters.
-Functions return plain dicts and never select password columns except `get_user_auth_row`,
-which exists solely for the login check.
-"""
+"""Data access layer: parameterized queries compatible with both SQLite and PostgreSQL."""
 import json
 import re
-import sqlite3
 from datetime import timedelta
 
 from ..config import get_settings
 from .connection import now_iso, to_iso, utcnow
 
-# ---------------------------------------------------------------- helpers
 _FORBIDDEN_AUDIT_KEYS = ("password", "hash", "salt", "token", "secret", "api_key", "authorization")
 
 
@@ -48,7 +40,7 @@ def slugify(text: str) -> str:
 
 
 # ---------------------------------------------------------------- users
-def _user(row: sqlite3.Row) -> dict:
+def _user(row) -> dict:
     return {
         "id": row["id"],
         "name": row["full_name"],
@@ -62,8 +54,7 @@ def _user(row: sqlite3.Row) -> dict:
 _USER_COLUMNS = "id, full_name, email, role, is_active, created_at"
 
 
-def get_user_auth_row(conn, email: str) -> sqlite3.Row | None:
-    """Login only: includes the hash and salt. Never return this row to a client."""
+def get_user_auth_row(conn, email: str):
     return conn.execute(
         "SELECT id, full_name, email, role, is_active, created_at, password_hash, password_salt "
         "FROM users WHERE email = ?",
@@ -101,7 +92,6 @@ def set_user_active(conn, user_id: int, active: bool) -> None:
 
 
 def set_user_role(conn, user_id: int, role: str) -> None:
-    """Used only by the offline create_admin script; no API route can change roles."""
     conn.execute("UPDATE users SET role = ?, updated_at = ? WHERE id = ?", (role, now_iso(), user_id))
 
 
@@ -141,6 +131,33 @@ def purge_old_sessions(conn) -> None:
     conn.execute("DELETE FROM sessions WHERE expires_at < ? OR (revoked_at IS NOT NULL AND revoked_at < ?)", (cutoff, cutoff))
 
 
+# ---------------------------------------------------------------- media uploads
+def create_media(conn, *, filename: str, content_type: str, data_b64: str, size_bytes: int, uploaded_by: int | None) -> int:
+    cur = conn.execute(
+        "INSERT INTO uploaded_media (filename, content_type, data_b64, size_bytes, uploaded_by, created_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (filename, content_type, data_b64, size_bytes, uploaded_by, now_iso()),
+    )
+    return cur.lastrowid
+
+
+def get_media(conn, media_id: int) -> dict | None:
+    row = conn.execute(
+        "SELECT id, filename, content_type, data_b64, size_bytes, created_at FROM uploaded_media WHERE id = ?",
+        (media_id,),
+    ).fetchone()
+    if not row:
+        return None
+    return {
+        "id": row["id"],
+        "filename": row["filename"],
+        "content_type": row["content_type"],
+        "data_b64": row["data_b64"],
+        "size_bytes": row["size_bytes"],
+        "created_at": row["created_at"],
+    }
+
+
 # ---------------------------------------------------------------- properties
 _PROPERTY_COLUMNS = {
     "title": "title",
@@ -161,7 +178,7 @@ _SORTS = {
 }
 
 
-def _property(row: sqlite3.Row) -> dict:
+def _property(row) -> dict:
     return {
         "id": row["id"],
         "title": row["title"],
@@ -169,11 +186,11 @@ def _property(row: sqlite3.Row) -> dict:
         "city": row["city"],
         "neighborhood": row["neighborhood"] or "",
         "property_type": row["property_type"],
-        "price": row["price"],
+        "price": float(row["price"]),
         "currency": get_settings().currency,
-        "bedrooms": row["bedrooms"],
-        "bathrooms": row["bathrooms"],
-        "area_sqft": row["sqft"],
+        "bedrooms": int(row["bedrooms"]),
+        "bathrooms": float(row["bathrooms"]),
+        "area_sqft": float(row["sqft"]),
         "status": row["status"],
         "description": row["description"] or "",
         "amenities": _loads_list(row["amenities_json"]),
@@ -184,7 +201,7 @@ def _property(row: sqlite3.Row) -> dict:
 
 
 def _bedroom_clause(bedrooms: int) -> str:
-    return "bedrooms >= ?" if bedrooms >= 4 else "bedrooms = ?"  # "4" in the UI means 4+
+    return "bedrooms >= ?" if bedrooms >= 4 else "bedrooms = ?"
 
 
 def list_properties(
@@ -287,7 +304,6 @@ def delete_property(conn, property_id: int) -> bool:
 def ai_candidates(
     conn, *, bedrooms: int | None, property_type: str | None, max_price: float | None, tokens: list[str], limit: int = 6
 ) -> list[dict]:
-    """Real inventory rows used to ground the AI Concierge (sold units excluded)."""
     clauses = ["status != 'sold'"]
     params: list = []
     if bedrooms is not None:
@@ -317,7 +333,7 @@ def ai_candidates(
 
 
 # ---------------------------------------------------------------- inquiries
-def _inquiry(row: sqlite3.Row) -> dict:
+def _inquiry(row) -> dict:
     return {
         "id": row["id"],
         "reference_id": reference_id(row["id"]),
@@ -373,8 +389,8 @@ def get_ai_settings(conn) -> dict:
     ).fetchone()
     return {
         "system_prompt": row["system_prompt"],
-        "monthly_budget_usd": row["monthly_budget_cap_usd"],
-        "rate_limit_per_minute": row["rate_limit_per_min"],
+        "monthly_budget_usd": float(row["monthly_budget_cap_usd"]),
+        "rate_limit_per_minute": int(row["rate_limit_per_min"]),
         "updated_at": row["updated_at"],
     }
 
@@ -419,9 +435,11 @@ def recent_turns(conn, session_id: str, limit: int = 3) -> list[tuple[str, str]]
 
 
 def month_ai_spend(conn) -> float:
-    return conn.execute(
-        "SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM ai_conversations WHERE created_at >= ?", (month_start_iso(),)
-    ).fetchone()[0]
+    return float(
+        conn.execute(
+            "SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM ai_conversations WHERE created_at >= ?", (month_start_iso(),)
+        ).fetchone()[0]
+    )
 
 
 _AI_STATUS = {200: "ok", 429: "rate limited", 503: "unavailable"}
@@ -440,9 +458,9 @@ def list_ai_logs(conn, page: int, page_size: int) -> tuple[list[dict], int]:
             "id": r["id"],
             "created_at": r["created_at"],
             "query": r["user_message"],
-            "latency_ms": r["latency_ms"],
-            "cost_usd": r["estimated_cost_usd"],
-            "status_code": r["status_code"],
+            "latency_ms": int(r["latency_ms"]),
+            "cost_usd": float(r["estimated_cost_usd"]),
+            "status_code": int(r["status_code"]),
             "status": _AI_STATUS.get(r["status_code"], "error"),
         }
         for r in rows
@@ -461,13 +479,14 @@ def admin_stats(conn) -> dict:
         "SELECT full_name, email, inquiry_type, status, created_at FROM inquiries ORDER BY created_at DESC, id DESC LIMIT 5"
     ).fetchall()
     return {
-        "total_properties": scalar("SELECT COUNT(*) FROM properties"),
-        "new_inquiries": scalar("SELECT COUNT(*) FROM inquiries WHERE status = 'new'"),
-        "registered_users": scalar("SELECT COUNT(*) FROM users"),
-        "ai_conversations": scalar("SELECT COUNT(*) FROM ai_conversations"),
-        "ai_avg_latency_ms": round(avg_latency) if avg_latency is not None else None,
+        "total_properties": int(scalar("SELECT COUNT(*) FROM properties")),
+        "new_inquiries": int(scalar("SELECT COUNT(*) FROM inquiries WHERE status = 'new'")),
+        "registered_users": int(scalar("SELECT COUNT(*) FROM users")),
+        "ai_conversations": int(scalar("SELECT COUNT(*) FROM ai_conversations")),
+        "ai_avg_latency_ms": round(float(avg_latency)) if avg_latency is not None else None,
         "ai_cost_usd_month": round(
-            scalar("SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM ai_conversations WHERE created_at >= ?", (start,)), 6
+            float(scalar("SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM ai_conversations WHERE created_at >= ?", (start,))),
+            6,
         ),
         "recent_inquiries": [
             {
@@ -481,7 +500,6 @@ def admin_stats(conn) -> dict:
 
 def write_audit(conn, actor_id: int | None, action: str, target_type: str | None = None,
                 target_id=None, metadata: dict | None = None) -> None:
-    """Append-only audit trail. Secret-looking keys are dropped as a last line of defence."""
     safe = {k: v for k, v in (metadata or {}).items() if not any(f in k.lower() for f in _FORBIDDEN_AUDIT_KEYS)}
     conn.execute(
         "INSERT INTO audit_logs (actor_user_id, action, target_type, target_id, metadata_json, created_at) "

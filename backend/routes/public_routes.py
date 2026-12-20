@@ -1,5 +1,7 @@
-"""Public API routes: health, properties, inquiries, and AI Concierge."""
-from fastapi import APIRouter, HTTPException, Query, Request
+"""Public API routes: health, properties, media serving, inquiries, AI Concierge."""
+import base64
+
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 
 from ..auth.dependencies import OptionalUser
 from ..config import get_settings
@@ -18,9 +20,25 @@ def health(conn: DbConn):
     settings = get_settings()
     return {
         "status": "ok",
-        "database": "ok",
+        "database": "postgresql" if settings.uses_postgres else "sqlite",
         "ai_configured": settings.ai_configured,
     }
+
+
+@router.get("/media/{media_id}")
+def serve_media(media_id: int, conn: DbConn):
+    media = repo.get_media(conn, media_id)
+    if not media:
+        raise HTTPException(status_code=404, detail="Image not found.")
+    raw = base64.b64decode(media["data_b64"])
+    return Response(
+        content=raw,
+        media_type=media["content_type"],
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get("/properties")

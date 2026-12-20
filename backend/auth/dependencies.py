@@ -1,8 +1,4 @@
-"""FastAPI dependencies that enforce authentication and authorization on the server.
-
-401 = no valid session. 403 = valid session, wrong role. The admin UI's gate is only a
-convenience: every /api/admin/* route depends on `require_admin`.
-"""
+"""FastAPI dependencies enforcing strict RBAC (user vs staff vs admin)."""
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
@@ -12,7 +8,6 @@ from . import sessions
 
 
 def extract_token(request: Request) -> str | None:
-    """Bearer header wins; otherwise the HttpOnly session cookie."""
     header = request.headers.get("authorization", "")
     scheme, _, value = header.partition(" ")
     if scheme.lower() == "bearer" and value.strip():
@@ -30,6 +25,12 @@ def get_current_user(user: Annotated[dict | None, Depends(get_optional_user)]) -
     return user
 
 
+def require_staff_or_admin(user: Annotated[dict, Depends(get_current_user)]) -> dict:
+    if user["role"] not in {"admin", "staff"}:
+        raise HTTPException(status_code=403, detail="Staff or administrator access required.")
+    return user
+
+
 def require_admin(user: Annotated[dict, Depends(get_current_user)]) -> dict:
     if user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Administrator access required.")
@@ -38,4 +39,5 @@ def require_admin(user: Annotated[dict, Depends(get_current_user)]) -> dict:
 
 OptionalUser = Annotated[dict | None, Depends(get_optional_user)]
 CurrentUser = Annotated[dict, Depends(get_current_user)]
+StaffOrAdminUser = Annotated[dict, Depends(require_staff_or_admin)]
 AdminUser = Annotated[dict, Depends(require_admin)]

@@ -1,10 +1,4 @@
-"""Ocozan backend configuration.
-
-Everything is read from environment variables (optionally via a `.env` file in the
-project root). No secret has a hard-coded default: a missing SECRET_KEY becomes a
-random per-process key (with a loud warning) and a missing AI_API_KEY simply keeps the
-AI Concierge honestly disabled.
-"""
+"""Ocozan backend configuration (SQLite locally, PostgreSQL when DATABASE_URL is set)."""
 import logging
 import os
 import re
@@ -20,7 +14,7 @@ logger = logging.getLogger("ocozan.config")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
-DEFAULT_MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-2.0-flash"}
+DEFAULT_MODELS = {"openai": "gpt-4o-mini", "gemini": "gemini-2.5-flash"}
 SUPPORTED_AI_PROVIDERS = tuple(DEFAULT_MODELS)
 _MODEL_RE = re.compile(r"^[A-Za-z0-9._-]{1,80}$")
 
@@ -70,6 +64,7 @@ class Settings:
     home_html: Path
     admin_html: Path
     database_path: str
+    database_url: str
     secret_key: str
     secret_key_ephemeral: bool
     session_ttl_hours: int
@@ -94,6 +89,10 @@ class Settings:
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def uses_postgres(self) -> bool:
+        return self.database_url.startswith(("postgres://", "postgresql://"))
 
     @property
     def ai_configured(self) -> bool:
@@ -123,6 +122,7 @@ def get_settings() -> Settings:
         home_html=PROJECT_ROOT / "home.html",
         admin_html=PROJECT_ROOT / "admin.html",
         database_path=db_path,
+        database_url=_text("DATABASE_URL"),
         secret_key=secret,
         secret_key_ephemeral=ephemeral,
         session_ttl_hours=_number("SESSION_TTL_HOURS", 168, int, 1),
@@ -142,23 +142,25 @@ def get_settings() -> Settings:
         rate_login_per_min=_number("RATE_LOGIN_PER_MIN", 5, int, 1),
         rate_signup_per_min=_number("RATE_SIGNUP_PER_MIN", 5, int, 1),
         rate_inquiry_per_min=_number("RATE_INQUIRY_PER_MIN", 5, int, 1),
-        max_body_bytes=262_144,
+        max_body_bytes=5_242_880,  # 5 MB to allow compressed photo uploads
     )
 
 
 def startup_warnings(settings: Settings) -> list[str]:
-    """Human-readable configuration problems, shown clearly at startup."""
     notes = []
     if settings.secret_key_ephemeral:
         notes.append(
-            "SECRET_KEY is not set. A temporary key was generated, so all logins are lost on every restart. "
-            "Add SECRET_KEY to .env (see .env.example)."
+            "SECRET_KEY is not set. A temporary key was generated, so all logins are lost on every restart."
         )
     elif len(settings.secret_key) < 32:
         notes.append("SECRET_KEY is shorter than 32 characters. Use a longer random value.")
+    if settings.is_production and not settings.uses_postgres:
+        notes.append(
+            "DATABASE_URL is not set in production. Using local SQLite (ephemeral on Render Free restarts)."
+        )
     if not settings.ai_api_key:
         notes.append(
-            "AI_API_KEY is not set. The AI Concierge will answer HTTP 503 until you add AI_API_KEY to .env."
+            "AI_API_KEY is not set. The AI Concierge will answer HTTP 503 until you add AI_API_KEY."
         )
     elif settings.ai_provider not in SUPPORTED_AI_PROVIDERS:
         notes.append(f"AI_PROVIDER '{settings.ai_provider}' is not supported. Use 'openai' or 'gemini'.")

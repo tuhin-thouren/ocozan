@@ -1,4 +1,4 @@
-"""Strict Pydantic v2 request schemas. Password hashes are never modeled as outputs."""
+"""Strict Pydantic v2 request schemas."""
 import re
 from typing import Literal
 
@@ -6,7 +6,7 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 from ..auth.security import is_valid_email, normalize_email
 
-_SAFE_URL_RE = re.compile(r"^https?://", re.IGNORECASE)
+_SAFE_IMAGE_RE = re.compile(r"^(https?://|/api/media/\d+$)", re.IGNORECASE)
 
 
 class _StrictModel(BaseModel):
@@ -14,11 +14,7 @@ class _StrictModel(BaseModel):
 
 
 class SignupRequest(_StrictModel):
-    full_name: str = Field(
-        min_length=2,
-        max_length=120,
-        validation_alias=AliasChoices("full_name", "name"),
-    )
+    full_name: str = Field(min_length=2, max_length=120, validation_alias=AliasChoices("full_name", "name"))
     email: str = Field(min_length=3, max_length=254)
     password: str = Field(min_length=1, max_length=256)
     confirm_password: str | None = Field(default=None, max_length=256)
@@ -42,7 +38,19 @@ class LoginRequest(_StrictModel):
         return normalize_email(v)
 
 
-class PropertyBase(_StrictModel):
+def _validate_images(items: list[str]) -> list[str]:
+    cleaned = []
+    for url in items:
+        u = (url or "").strip()
+        if not u:
+            continue
+        if not _SAFE_IMAGE_RE.match(u):
+            raise ValueError("Images must be http(s) URLs or uploaded Ocozan media paths.")
+        cleaned.append(u)
+    return cleaned
+
+
+class PropertyCreate(_StrictModel):
     title: str = Field(min_length=2, max_length=180)
     city: str = Field(min_length=2, max_length=100)
     neighborhood: str = Field(default="", max_length=120)
@@ -50,11 +58,7 @@ class PropertyBase(_StrictModel):
     price: float = Field(gt=0, le=1_000_000_000)
     bedrooms: int = Field(ge=0, le=50)
     bathrooms: float = Field(ge=0, le=50)
-    area_sqft: float = Field(
-        gt=0,
-        le=5_000_000,
-        validation_alias=AliasChoices("area_sqft", "sqft"),
-    )
+    area_sqft: float = Field(gt=0, le=5_000_000, validation_alias=AliasChoices("area_sqft", "sqft"))
     status: Literal["available", "reserved", "sold"] = "available"
     description: str = Field(default="", max_length=5000)
     amenities: list[str] = Field(default_factory=list, max_length=50)
@@ -63,19 +67,7 @@ class PropertyBase(_StrictModel):
     @field_validator("images")
     @classmethod
     def check_images(cls, items: list[str]) -> list[str]:
-        cleaned = []
-        for url in items:
-            u = (url or "").strip()
-            if not u:
-                continue
-            if not _SAFE_URL_RE.match(u):
-                raise ValueError("Image URLs must start with http:// or https://")
-            cleaned.append(u)
-        return cleaned
-
-
-class PropertyCreate(PropertyBase):
-    pass
+        return _validate_images(items)
 
 
 class PropertyUpdate(_StrictModel):
@@ -86,12 +78,7 @@ class PropertyUpdate(_StrictModel):
     price: float | None = Field(default=None, gt=0, le=1_000_000_000)
     bedrooms: int | None = Field(default=None, ge=0, le=50)
     bathrooms: float | None = Field(default=None, ge=0, le=50)
-    area_sqft: float | None = Field(
-        default=None,
-        gt=0,
-        le=5_000_000,
-        validation_alias=AliasChoices("area_sqft", "sqft"),
-    )
+    area_sqft: float | None = Field(default=None, gt=0, le=5_000_000, validation_alias=AliasChoices("area_sqft", "sqft"))
     status: Literal["available", "reserved", "sold"] | None = None
     description: str | None = Field(default=None, max_length=5000)
     amenities: list[str] | None = Field(default=None, max_length=50)
@@ -100,25 +87,16 @@ class PropertyUpdate(_StrictModel):
     @field_validator("images")
     @classmethod
     def check_images(cls, items: list[str] | None) -> list[str] | None:
-        if items is None:
-            return None
-        cleaned = []
-        for url in items:
-            u = (url or "").strip()
-            if not u:
-                continue
-            if not _SAFE_URL_RE.match(u):
-                raise ValueError("Image URLs must start with http:// or https://")
-            cleaned.append(u)
-        return cleaned
+        return None if items is None else _validate_images(items)
+
+
+class MediaUploadRequest(_StrictModel):
+    filename: str = Field(min_length=1, max_length=180)
+    data_base64: str = Field(min_length=10, max_length=4_500_000)
 
 
 class InquiryCreate(_StrictModel):
-    full_name: str = Field(
-        min_length=2,
-        max_length=120,
-        validation_alias=AliasChoices("full_name", "name"),
-    )
+    full_name: str = Field(min_length=2, max_length=120, validation_alias=AliasChoices("full_name", "name"))
     email: str = Field(min_length=3, max_length=254)
     phone: str | None = Field(default=None, max_length=40)
     inquiry_type: str = Field(default="general", max_length=60)
@@ -138,8 +116,9 @@ class InquiryStatusUpdate(_StrictModel):
     status: Literal["new", "contacted", "scheduled", "closed"]
 
 
-class UserStatusUpdate(_StrictModel):
-    is_active: bool
+class UserUpdateRequest(_StrictModel):
+    is_active: bool | None = None
+    role: Literal["user", "staff"] | None = None
 
 
 class AIChatRequest(_StrictModel):
