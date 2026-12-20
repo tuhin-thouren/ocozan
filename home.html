@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ocozan | Refined Living, Engineered in Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--w:#fff;--a:#F7F6F3;--t:#141413;--m:#646059;--l:#E6E3DC;--b:#8E7047;--g:#1E352F;--r:#9b2c2c}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font:15px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--t);background:#fff;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;line-height:1.08}
+h2{font-size:clamp(2rem,4vw,3rem)}h3{font-size:1.5rem}
+img{display:block;width:100%;object-fit:cover;background:var(--a)}
+a{color:inherit;text-decoration:none}[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:auto;padding:0 24px}section{padding:96px 0}.alt{background:var(--a)}
+.muted{color:var(--m)}
+.btn{font:500 14px 'Plus Jakarta Sans',sans-serif;border:1px solid var(--t);background:#fff;color:var(--t);padding:11px 20px;border-radius:3px;cursor:pointer;transition:.2s;display:inline-block}
+.btn:hover{background:var(--a)}.btn.dark{background:var(--t);color:#fff}.btn.dark:hover{background:#2c2b28}
+.btn.ghost{border-color:transparent}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--l);border-radius:3px;background:#fff;color:var(--t)}
+label{font-size:13px;color:var(--m);display:block;margin-bottom:4px}.fld{margin-bottom:14px}
+.err{color:var(--r);font-size:13px;margin-top:4px}.okc{color:var(--g)}
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--l)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.logo{font:600 1.9rem 'Cormorant Garamond',serif;letter-spacing:.02em}
+.links{display:flex;gap:26px}.links a{font-size:14px;color:var(--m)}.links a:hover{color:var(--t)}
+.acts{display:flex;gap:8px;align-items:center}.burger{display:none}
+.dd{position:relative}.ddm{position:absolute;right:0;top:110%;background:#fff;border:1px solid var(--l);border-radius:4px;min-width:150px;box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.ddm a,.ddm button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;background:none;font:inherit;cursor:pointer}.ddm a:hover,.ddm button:hover{background:var(--a)}
+#drawer{position:fixed;inset:68px 0 0;background:#fff;z-index:49;padding:24px;display:flex;flex-direction:column;gap:18px;font-size:1.2rem}
+/* hero */
+.hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;color:#fff;padding:0}
+.hero>img{position:absolute;inset:0;height:100%}.hero:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(10,10,9,.72),rgba(10,10,9,.05) 70%)}
+.hero .wrap{position:relative;z-index:2;padding-bottom:56px;width:100%}
+.hero h1{font-size:clamp(2.8rem,7vw,5.6rem);max-width:760px}.hero p{max-width:520px;margin:18px 0 26px;opacity:.9}
+.hero .btn{border-color:#fff;background:transparent;color:#fff}.hero .btn.dark{background:#fff;color:var(--t)}
+.search{margin-top:40px;background:#fff;color:var(--t);border-radius:4px;padding:16px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:12px;align-items:end}.search .fld{margin:0}
+/* gallery */
+.gal{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-top:40px}.gal div{display:grid;gap:20px}
+.gal img{aspect-ratio:4/3;border-radius:3px}.gal>img{aspect-ratio:auto;height:100%;min-height:420px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:48px;border-top:1px solid var(--l)}.stats div{padding:24px 24px 0 0}.stats h3{margin-bottom:6px}
+/* residences */
+.bar{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0;align-items:end}.bar .fld{margin:0;min-width:160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;min-height:460px;align-content:start}
+.card{border:1px solid var(--l);border-radius:4px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.card img{aspect-ratio:4/3}.card .bd{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tag{display:inline-block;font-size:12px;background:var(--g);color:#fff;padding:2px 9px;border-radius:2px;width:fit-content}
+.price{font:500 1.5rem 'Cormorant Garamond',serif;color:var(--b)}
+.sk{background:linear-gradient(90deg,var(--a) 25%,#fff 50%,var(--a) 75%);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:4px;min-height:420px}
+@keyframes sh{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.panel{grid-column:1/-1;border:1px dashed var(--l);background:var(--a);border-radius:4px;min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px}
+.panel.bad{border-style:solid;border-color:#e4c9c9;background:#fbf5f5}
+/* amenities */
+.am{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:36px}.am img{aspect-ratio:3/4;border-radius:3px;margin-bottom:12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(20,20,19,.5);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.mod{background:#fff;border-radius:6px;max-width:880px;width:100%;max-height:92vh;overflow:auto;padding:28px;position:relative}
+.x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:26px;cursor:pointer}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.pg img{aspect-ratio:4/3;border-radius:3px}.pg img:first-child{grid-column:1/-1;aspect-ratio:16/8}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--l);margin-bottom:20px}.tabs button{border:0;background:none;padding:8px 0;font:500 15px inherit;cursor:pointer;color:var(--m)}.tabs .on{color:var(--t);border-bottom:2px solid var(--b)}
+.bars{display:flex;gap:4px;margin:6px 0}.bars i{flex:1;height:4px;background:var(--l);border-radius:2px}.bars i.on{background:var(--b)}
+.chk{font-size:12px;color:var(--m)}.chk .ok{color:var(--g)}
+.note{padding:10px 12px;border-radius:3px;font-size:14px;margin-top:10px}.note.e{background:#fbf5f5;color:var(--r)}.note.s{background:#eff4f1;color:var(--g)}
+/* chat */
+.chat{border:1px solid var(--l);border-radius:6px;background:#fff;display:flex;flex-direction:column;height:520px;overflow:hidden}
+.ch-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--l)}.ch-h small{color:var(--m);margin-left:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b9b4a8;margin-left:8px}.dot.on{background:#3f7a5e}.dot.off{background:var(--r)}
+.ch-b{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--a)}
+.msg{max-width:86%;padding:10px 14px;border-radius:6px;background:#fff;border:1px solid var(--l);white-space:pre-wrap}.msg.u{align-self:flex-end;background:var(--t);color:#fff;border-color:var(--t)}.msg.er{background:#fbf5f5;color:var(--r)}
+.mini{display:flex;gap:10px;margin-top:8px;font-size:13px;white-space:normal;cursor:pointer;align-items:center}.mini img{width:56px;height:44px;border-radius:2px}
+.src{font-size:12px;color:var(--m);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}.chips button{border:1px solid var(--l);background:#fff;border-radius:3px;padding:6px 10px;font:12px inherit;cursor:pointer}
+.ch-f{display:flex;gap:8px;padding:12px 16px}
+#fab{position:fixed;right:20px;bottom:20px;z-index:60}
+#cd{position:fixed;right:20px;bottom:76px;width:min(400px,calc(100vw - 40px));z-index:60;box-shadow:0 16px 48px rgba(0,0,0,.15)}#cd .chat{height:min(540px,70vh)}
+footer{background:var(--t);color:#cfcabf;padding:64px 0 28px}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}footer a{display:block;color:#cfcabf;margin:6px 0}footer .logo{color:#fff}
+.pill{font-size:12px;border:1px solid #4a4943;padding:3px 10px;border-radius:20px;display:inline-block;margin-top:14px}
+@media(max-width:900px){.links,.acts .hide{display:none}.burger{display:block}.search{grid-template-columns:1fr 1fr}.gal,.split{grid-template-columns:1fr}.stats{grid-template-columns:1fr}footer .cols{grid-template-columns:1fr 1fr}section{padding:64px 0}}
+</style></head><body>
+
+<nav><div class="wrap"><a href="#top" class="logo">Ocozan</a>
+<div class="links"><a href="#residences">Residences</a><a href="#architecture">Architecture</a><a href="#amenities">Amenities</a><a href="#contact">Contact</a><a href="#concierge">AI Concierge</a></div>
+<div class="acts"><span id="authArea"></span><button class="btn ghost burger" id="bg" aria-label="Menu">Menu</button></div></div></nav>
+<div id="drawer" hidden><a href="#residences">Residences</a><a href="#architecture">Architecture</a><a href="#amenities">Amenities</a><a href="#contact">Contact</a><a href="#concierge">AI Concierge</a><a href="admin.html">Admin</a></div>
+
+<header class="hero" id="top">
+<img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=2000&q=80" alt="White modern residential tower rising into a clear sky" onerror="this.onerror=null;this.src=PH">
+<div class="wrap"><h1>Refined Living, Engineered in Light.</h1><p>Curated apartments and residential towers shaped by daylight, stone and quiet proportion.</p>
+<a class="btn dark" href="#residences">Explore Residences</a> <a class="btn" href="#concierge">Ask Ocozan AI</a>
+<form class="search" id="hs"><div class="fld"><label for="hq">Location / city</label><input id="hq" placeholder="Any city"></div>
+<div class="fld"><label for="hb">Bedrooms</label><select id="hb"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div class="fld"><label for="hp">Max price</label><input id="hp" type="number" min="0" placeholder="No limit"></div>
+<div class="fld"><label for="ht">Property type</label><select id="ht"><option value="">Any</option><option value="apartment">Apartment</option><option value="penthouse">Penthouse</option><option value="duplex">Duplex</option></select></div>
+<button class="btn dark" type="submit">Search</button></form></div></header>
+
+<section id="architecture"><div class="wrap">
+<h2 style="max-width:640px">Buildings that treat daylight as a material.</h2>
+<p class="muted" style="max-width:560px;margin-top:14px">Ocozan residences are drawn around light first: deep sills, pale stone, long sightlines and rooms that change with the hour.</p>
+<div class="gal"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80" alt="Minimalist white residence with large glazing" loading="lazy" onerror="this.onerror=null;this.src=PH">
+<div><img src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80" alt="Sunlit white living room with oak floor" loading="lazy" onerror="this.onerror=null;this.src=PH">
+<img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80" alt="Glass tower facade against the skyline" loading="lazy" onerror="this.onerror=null;this.src=PH"></div></div>
+<div class="stats"><div><h3>Design philosophy</h3><p class="muted">Restraint, proportion and natural light in every plan.</p></div><div><h3>Structural standards</h3><p class="muted">Engineered for acoustic calm, thermal comfort and longevity.</p></div><div><h3>Private residences</h3><p class="muted">Limited floors per tower, each with a single owner's character.</p></div></div>
+</div></section>
+
+<section id="residences" class="alt"><div class="wrap"><h2>Residences</h2>
+<div class="bar"><div class="fld"><label for="fb">Bedrooms</label><select id="fb"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div class="fld"><label for="fp">Max price</label><input id="fp" type="number" min="0" placeholder="No limit"></div>
+<div class="fld"><label for="fs">Sort</label><select id="fs"><option value="newest">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option></select></div>
+<button class="btn" id="fr" type="button">Reset</button></div>
+<div class="grid" id="grid" aria-live="polite"></div></div></section>
+
+<section id="amenities"><div class="wrap"><h2>Living, well looked after.</h2>
+<div class="am">
+<div><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=80" alt="Marble concierge lobby" loading="lazy" onerror="this.onerror=null;this.src=PH"><h3>Concierge lobby</h3><p class="muted">A staffed marble lobby, day and night.</p></div>
+<div><img src="https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=700&q=80" alt="Rooftop infinity pool at dusk" loading="lazy" onerror="this.onerror=null;this.src=PH"><h3>Rooftop infinity pool</h3><p class="muted">Open-air swimming above the city.</p></div>
+<div><img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=700&q=80" alt="Bright private wellness and gym space" loading="lazy" onerror="this.onerror=null;this.src=PH"><h3>Private wellness and gym</h3><p class="muted">Training and recovery without leaving home.</p></div>
+<div><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80" alt="Quiet minimalist interior with soft daylight" loading="lazy" onerror="this.onerror=null;this.src=PH"><h3>Smart building security</h3><p class="muted">Controlled access and monitored entrances.</p></div>
+</div></div></section>
+
+<section id="contact" class="alt"><div class="wrap split"><div><h2>Arrange a private conversation.</h2>
+<p class="muted" style="margin:16px 0 28px">Tell us what you are looking for and a member of the Ocozan team will reply.</p>
+<p><b>Sales gallery</b><br>Address line, City, Country</p><p style="margin-top:14px"><b>Visiting hours</b><br>Daily, by appointment</p><p style="margin-top:14px"><b>Direct</b><br>hello@your-domain.com<br>+00 000 000 0000</p></div>
+<form id="cf" novalidate><div class="fld"><label for="cn">Full name</label><input id="cn" name="name" autocomplete="name"></div>
+<div class="fld"><label for="ce">Email</label><input id="ce" name="email" type="email" autocomplete="email"></div>
+<div class="fld"><label for="cp">Phone</label><input id="cp" name="phone" type="tel"></div>
+<div class="fld"><label for="ct">Inquiry type</label><select id="ct" name="inquiry_type"><option value="general">General</option><option value="viewing">Private viewing</option><option value="purchase">Purchase</option></select></div>
+<div class="fld"><label for="cpid">Property ID (optional)</label><input id="cpid" name="property_id"></div>
+<div class="fld"><label for="cm">Message</label><textarea id="cm" name="message" rows="4"></textarea></div>
+<button class="btn dark" type="submit">Send inquiry</button><div id="cfm" aria-live="polite"></div></form></div></section>
+
+<section id="concierge"><div class="wrap split"><div><h2>Ocozan AI Concierge</h2><p class="muted" style="margin-top:16px">Ask about residences, building amenities or how to arrange a tour. Answers come from the Ocozan team's own listings and documents.</p></div><div id="chatMain"></div></div></section>
+
+<footer><div class="wrap"><div class="cols"><div><span class="logo">Ocozan</span><p style="margin-top:10px;max-width:280px">Quiet, light-filled residences.</p><span class="pill"><span class="dot" id="fd"></span> API: <span id="ft">Checking</span></span></div>
+<div><b>Explore</b><a href="#residences">Residences</a><a href="#architecture">Architecture</a><a href="#amenities">Amenities</a></div>
+<div><b>Contact</b><a href="#contact">Private inquiry</a><a href="#concierge">AI Concierge</a></div>
+<div><b>Account</b><a href="#" data-act="login">Log in</a><a href="admin.html">Admin</a><a href="#top">Back to top</a></div></div>
+<p style="margin-top:40px;font-size:13px">© Ocozan</p></div></footer>
+
+<button class="btn dark" id="fab" data-act="chat">Ask Ocozan AI</button><div id="cd" hidden></div>
+<div id="ov" class="ov" hidden></div>
+
+<script>
+/* ===== API LAYER: the ONLY place that talks to the backend. Backend contract is documented separately. ===== */
+const API_CONFIG={baseUrl:window.OCOZAN_API_BASE||"/api",timeoutMs:8000};
+const API_BASE_URL=API_CONFIG.baseUrl;
+let authToken=null;try{authToken=sessionStorage.getItem("ocozan_token")}catch(e){} // token only, never a password
+class ApiError extends Error{constructor(s,m,d){super(m);this.status=s;this.data=d}}
+const STATUS_MSG={400:"The request was not valid.",401:"Invalid credentials or expired session.",403:"You do not have permission.",404:"Not found.",409:"This already exists.",422:"Please check the highlighted details.",429:"Too many requests. Please wait a moment and retry.",500:"The server hit a problem. Please retry shortly."};
+async function apiRequest(endpoint,opt={}){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),API_CONFIG.timeoutMs),h={"Content-Type":"application/json"};
+ if(authToken)h.Authorization="Bearer "+authToken;
+ try{const r=await fetch(API_BASE_URL+endpoint,{method:opt.method||"GET",headers:h,credentials:"include",signal:c.signal,body:opt.body?JSON.stringify(opt.body):undefined});
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok)throw new ApiError(r.status,(d&&typeof d.detail==="string"&&d.detail)||(d&&d.message)||STATUS_MSG[r.status]||"Request failed.",d);
+  return d}
+ catch(e){if(e instanceof ApiError)throw e;throw new ApiError(0,e.name==="AbortError"?"The request timed out.":"The Ocozan service is unreachable. Check your connection.")}
+ finally{clearTimeout(t)}}
+function errText(e){const d=e.data&&e.data.detail;if(e.status===422&&Array.isArray(d))return d.map(x=>(x.loc?x.loc.slice(-1)+": ":"")+(x.msg||x.message)).join(" · ");return e.message}
+function setToken(t){authToken=t;try{t?sessionStorage.setItem("ocozan_token",t):sessionStorage.removeItem("ocozan_token")}catch(e){}}
+
+/* ===== helpers ===== */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(n,c="USD")=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c,maximumFractionDigits:0}).format(n)}catch(e){return c+" "+n}};
+const PH="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#F7F6F3"/><g fill="none" stroke="#C9C4B8" stroke-width="2"><path d="M120 230V110l80-40 80 40v120M120 230h160M170 230v-60h60v60M150 130h20m60 0h20"/></g></svg>');
+const img=(s,a,eager)=>`<img src="${esc(s||PH)}" alt="${esc(a)}" ${eager?"":'loading="lazy"'} onerror="this.onerror=null;this.src=PH">`;
+const ui={ // the four locked-height states
+ loading(b,n=6){b.innerHTML=Array.from({length:n},()=>'<div class="sk"></div>').join("")},
+ empty(b,t,s){b.innerHTML=`<div class="panel"><h3>${esc(t)}</h3><p class="muted">${esc(s||"")}</p></div>`},
+ error(b,e,retry){b.innerHTML=`<div class="panel bad" role="alert"><h3>${e.status===0?"Backend offline":"Something went wrong"}</h3><p>${esc(errText(e))}</p><button class="btn" type="button">Retry</button></div>`;b.querySelector("button").onclick=retry}};
+const modal=h=>{const o=$("#ov");o.innerHTML=`<div class="mod" role="dialog" aria-modal="true"><button class="x" data-act="close" aria-label="Close">×</button>${h}</div>`;o.hidden=false};
+const closeModal=()=>{$("#ov").hidden=true;$("#ov").innerHTML=""};
+const note=(el,k,t)=>{el.innerHTML=`<div class="note ${k}" role="${k==="e"?"alert":"status"}">${esc(t)}</div>`};
+
+/* ===== health + auth state ===== */
+async function ping(){const set=(c,t)=>{$("#fd").className="dot "+c;$("#ft").textContent=t};set("","Checking");
+ try{await apiRequest("/health");set("on","Connected")}catch(e){set("off","Offline")}}
+let ME=null;
+async function loadMe(){try{ME=await apiRequest("/auth/me")}catch(e){ME=null}renderAuth()}
+function renderAuth(){const a=$("#authArea");
+ a.innerHTML=ME?`<span class="dd"><button class="btn ghost" id="ddb">${esc(ME.name||ME.email)} ▾</button><div class="ddm" id="ddm" hidden>${ME.role==="admin"?'<a href="admin.html">Dashboard</a>':""}<button data-act="logout">Log Out</button></div></span>`
+ :`<span class="hide"><a class="btn ghost" href="admin.html">Admin</a> <button class="btn ghost" data-act="login">Log In</button></span> <button class="btn dark" data-act="signup">Sign Up</button>`;
+ const b=$("#ddb");if(b)b.onclick=()=>{$("#ddm").hidden=!$("#ddm").hidden}}
+
+/* ===== residences ===== */
+let PROPS=[];
+async function fetchProperties(f={}){const g=$("#grid");ui.loading(g);
+ const q=new URLSearchParams();Object.entries(f).forEach(([k,v])=>{if(v!==""&&v!=null)q.set(k,v)});
+ try{const d=await apiRequest("/properties"+(q.toString()?"?"+q:""));PROPS=d.items||[];
+  if(!PROPS.length)return ui.empty(g,"No residences match","Adjust your filters or check back soon.");
+  g.innerHTML=PROPS.map(p=>`<article class="card">${img((p.images||[])[0],p.title)}<div class="bd"><span class="tag">${esc(p.status)}</span><h3>${esc(p.title)}</h3><span class="muted">${esc(p.neighborhood||p.city)}</span><span class="price">${money(p.price,p.currency)}</span><span class="muted">${esc(p.bedrooms)} bed · ${esc(p.bathrooms)} bath · ${esc(p.area_sqft)} sqft</span><button class="btn" style="margin-top:auto" data-view="${esc(p.id)}">View Details</button></div></article>`).join("")}
+ catch(e){ui.error(g,e,()=>fetchProperties(f))}}
+const filters=()=>({city:$("#hq").value.trim(),bedrooms:$("#fb").value,max_price:$("#fp").value,type:$("#ht").value,sort:$("#fs").value});
+$("#hs").onsubmit=e=>{e.preventDefault();$("#fb").value=$("#hb").value;$("#fp").value=$("#hp").value;fetchProperties(filters());$("#residences").scrollIntoView()};
+["fb","fp","fs"].forEach(i=>$("#"+i).onchange=()=>fetchProperties(filters()));
+$("#fr").onclick=()=>{["hq","hb","hp","ht","fb","fp"].forEach(i=>$("#"+i).value="");$("#fs").value="newest";fetchProperties(filters())};
+
+function openProperty(id){const p=PROPS.find(x=>String(x.id)===String(id));if(!p)return;
+ modal(`<h2>${esc(p.title)}</h2><p class="muted">${esc(p.neighborhood||"")} ${esc(p.city||"")}</p><div class="pg">${(p.images||[]).slice(0,5).map(s=>img(s,p.title)).join("")||img(null,p.title)}</div>
+ <p class="price">${money(p.price,p.currency)}</p><p class="muted">${esc(p.bedrooms)} bed · ${esc(p.bathrooms)} bath · ${esc(p.area_sqft)} sqft floor area</p><p style="margin:12px 0">${esc(p.description||"")}</p>
+ ${(p.amenities||[]).length?`<p><b>Amenities</b></p><p class="muted">${p.amenities.map(esc).join(", ")}</p>`:""}
+ <h3 style="margin:24px 0 12px">Book a private viewing</h3><form id="vf" novalidate><div class="fld"><label>Full name</label><input name="name"></div><div class="fld"><label>Email</label><input name="email" type="email"></div><div class="fld"><label>Phone</label><input name="phone"></div><div class="fld"><label>Preferred date and notes</label><textarea name="message" rows="3"></textarea></div><button class="btn dark">Request viewing</button><div class="out"></div></form>`);
+ bindInquiry($("#vf"),{inquiry_type:"viewing",property_id:p.id})}
+
+/* ===== inquiries (contact + viewing) ===== */
+function bindInquiry(form,extra){form.onsubmit=async e=>{e.preventDefault();const out=form.querySelector("[id=cfm],.out"),btn=form.querySelector("button[type=submit],button:not([type])");
+ const v=Object.fromEntries(new FormData(form));const bad=!v.name?.trim()?"Enter your full name.":!/^\S+@\S+\.\S+$/.test(v.email||"")?"Enter a valid email address.":(v.message||"").trim().length<10?"Write a message of at least 10 characters.":"";
+ if(bad)return note(out,"e",bad);btn.disabled=true;btn.textContent="Sending…";
+ try{const body={...v,...extra};Object.keys(body).forEach(k=>body[k]===""&&delete body[k]);
+  const d=await apiRequest("/inquiries",{method:"POST",body});note(out,"s","Thank you. Your reference ID is "+d.reference_id+".");form.reset()}
+ catch(er){note(out,"e",er.status===429?"You have sent several requests. Please wait a minute and retry.":errText(er))}
+ finally{btn.disabled=false;btn.textContent=form.id==="vf"?"Request viewing":"Send inquiry"}}}
+bindInquiry($("#cf"),{});
+
+/* ===== AI concierge: renders only what /ai/chat returns ===== */
+let SID=null;const newSid=()=>SID=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));newSid();
+function mountChat(host){host.innerHTML=`<div class="chat"><div class="ch-h"><div><b>Ocozan AI Concierge</b><span class="dot"></span><small>Ready</small></div><button class="btn ghost" data-clr>New session</button></div><div class="ch-b" aria-live="polite"></div>
+<div class="chips">${["Show 3-bedroom residences","Tell me about building amenities","How do I book a private tour?"].map(c=>`<button type="button">${c}</button>`).join("")}</div><form class="ch-f"><input maxlength="1000" placeholder="Ask about residences or amenities" aria-label="Message"><button class="btn dark">Send</button></form></div>`;
+ const body=host.querySelector(".ch-b"),f=host.querySelector("form"),dot=host.querySelector(".dot"),st=host.querySelector("small");
+ const add=(cls,txt)=>{const m=document.createElement("div");m.className="msg "+cls;m.textContent=txt;body.appendChild(m);body.scrollTop=body.scrollHeight;return m};
+ async function send(text){text=text.trim();if(!text)return;add("u",text);const w=add("","…");f.querySelector("button").disabled=true;
+  try{const d=await apiRequest("/ai/chat",{method:"POST",body:{message:text,session_id:SID}});w.textContent=d.reply||"";dot.className="dot on";st.textContent="Online";
+   (d.recommended_properties||[]).forEach(p=>{const r=document.createElement("div");r.className="mini";r.innerHTML=img((p.images||[])[0],p.title)+`<span><b>${esc(p.title)}</b><br>${money(p.price,p.currency)}</span>`;r.onclick=()=>{PROPS.some(x=>x.id===p.id)||PROPS.push(p);openProperty(p.id)};w.appendChild(r)});
+   if((d.sources||[]).length){const s=document.createElement("div");s.className="src";s.textContent="Sources: "+d.sources.map(x=>x.title||x).join(", ");w.appendChild(s)}}
+  catch(e){w.className="msg er";w.textContent=e.status===429?"The concierge is busy. Please try again in a minute.":e.status===0?"The concierge is offline right now. Please use the contact form.":"The concierge could not answer. Please try again shortly.";dot.className="dot off";st.textContent=e.status===0?"Offline":"Unavailable"}
+  finally{f.querySelector("button").disabled=false;body.scrollTop=body.scrollHeight}}
+ f.onsubmit=e=>{e.preventDefault();const i=f.querySelector("input");const v=i.value;i.value="";send(v)};
+ host.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>send(b.textContent));
+ host.querySelector("[data-clr]").onclick=()=>{newSid();body.innerHTML="";dot.className="dot";st.textContent="Ready"}}
+mountChat($("#chatMain"));mountChat($("#cd"));
+
+/* ===== auth modal ===== */
+function authModal(tab){modal(`<div class="tabs"><button data-tab="login" class="${tab==="login"?"on":""}">Log In</button><button data-tab="signup" class="${tab==="signup"?"on":""}">Sign Up</button></div>
+ ${tab==="login"?`<form id="af" novalidate><div class="fld"><label>Email</label><input name="email" type="email" autocomplete="email"></div><div class="fld"><label>Password</label><input name="password" type="password" autocomplete="current-password" id="pw"><label style="margin-top:6px"><input type="checkbox" id="sp" style="width:auto"> Show password</label></div><button class="btn dark">Log In</button><div class="out"></div></form>`
+ :`<form id="af" novalidate><div class="fld"><label>Full name</label><input name="name" autocomplete="name"></div><div class="fld"><label>Email</label><input name="email" type="email" autocomplete="email"></div><div class="fld"><label>Password</label><input name="password" type="password" id="pw" autocomplete="new-password"><div class="bars"><i></i><i></i><i></i></div><div class="chk" id="chk"></div></div><div class="fld"><label>Confirm password</label><input type="password" id="pw2" autocomplete="new-password"><div id="mt" class="chk"></div></div><button class="btn dark" disabled>Create account</button><div class="out"></div></form>`}`);
+ const f=$("#af"),pw=$("#pw"),out=f.querySelector(".out"),btn=f.querySelector(".btn.dark");
+ if(tab==="login")$("#sp").onchange=e=>pw.type=e.target.checked?"text":"password";
+ else{const chk=()=>{const v=pw.value,c=[v.length>=8,/[A-Z]/.test(v),/\d/.test(v)],n=c.filter(Boolean).length,m=$("#pw2").value;
+  $$(".bars i").forEach((i,k)=>i.classList.toggle("on",k<n));$("#chk").innerHTML=[["8+ characters",c[0]],["An uppercase letter",c[1]],["A number",c[2]]].map(([t,o])=>`<span class="${o?"ok":""}">${o?"✓":"○"} ${t}</span>`).join("  ");
+  const ok=v&&m&&v===m;$("#mt").innerHTML=m?`<span class="${ok?"okc":"err"}">${ok?"Passwords match":"Passwords do not match"}</span>`:"";btn.disabled=!(n===3&&ok)};pw.oninput=$("#pw2").oninput=chk;chk()}
+ f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));if(!/^\S+@\S+\.\S+$/.test(v.email||""))return note(out,"e","Enter a valid email address.");
+  btn.disabled=true;try{const d=await apiRequest("/auth/"+tab,{method:"POST",body:v});if(d&&d.token)setToken(d.token);await loadMe();closeModal();if(ME&&ME.role==="admin")location.href="admin.html"}
+  catch(er){note(out,"e",er.status===401?"Invalid email or password.":er.status===409?"An account with this email already exists.":er.status===429?"Too many attempts. Please wait and retry.":errText(er));btn.disabled=false}}}
+
+/* ===== global events ===== */
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-act],[data-view],[data-tab]");
+ if(!t){if(e.target.id==="ov")closeModal();const m=$("#ddm");if(m&&!e.target.closest(".dd"))m.hidden=true;return}
+ if(t.dataset.view)return openProperty(t.dataset.view);if(t.dataset.tab)return authModal(t.dataset.tab);
+ const a=t.dataset.act;if(a==="close")closeModal();if(a==="login"||a==="signup"){e.preventDefault();authModal(a)}
+ if(a==="chat")$("#cd").hidden=!$("#cd").hidden;
+ if(a==="logout"){try{await apiRequest("/auth/logout",{method:"POST"})}catch(er){}setToken(null);ME=null;renderAuth()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("#bg").onclick=()=>{$("#drawer").hidden=!$("#drawer").hidden};$$("#drawer a").forEach(a=>a.onclick=()=>$("#drawer").hidden=true);
+loadMe();fetchProperties(filters());ping();
+</script></body></html>

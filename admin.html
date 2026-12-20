@@ -1,0 +1,167 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ocozan Admin</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--a:#F7F6F3;--t:#141413;--m:#646059;--l:#E6E3DC;--b:#8E7047;--g:#1E352F;--r:#9b2c2c}
+*{box-sizing:border-box;margin:0}body{font:14px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--t);background:#fff;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.1}h2{font-size:2rem;margin-bottom:18px}h3{font-size:1.3rem}
+[hidden]{display:none!important}a{color:inherit}.muted{color:var(--m)}
+.btn{font:500 13px 'Plus Jakarta Sans',sans-serif;border:1px solid var(--t);background:#fff;color:var(--t);padding:9px 16px;border-radius:3px;cursor:pointer}.btn:hover{background:var(--a)}.btn.dark{background:var(--t);color:#fff}.btn.sm{padding:4px 10px}.btn.danger{border-color:var(--r);color:var(--r)}.btn:disabled{opacity:.45}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--l);border-radius:3px;background:#fff}label{display:block;font-size:12px;color:var(--m);margin-bottom:3px}.fld{margin-bottom:12px}
+.note{padding:10px 12px;border-radius:3px;margin-top:10px}.note.e{background:#fbf5f5;color:var(--r)}.note.s{background:#eff4f1;color:var(--g)}
+/* gate */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--a);padding:20px}
+.gbox{background:#fff;border:1px solid var(--l);border-radius:6px;padding:36px;width:100%;max-width:420px}.gbox .logo{font-size:2rem}
+.shield{background:var(--a);border-left:3px solid var(--g);padding:10px 12px;margin:14px 0 22px;color:var(--m)}
+/* app */
+#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--l);padding:24px 14px;position:sticky;top:0;height:100vh;background:#fff}aside .logo{font-size:1.7rem;padding:0 10px 20px}
+aside button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:3px;font:inherit;cursor:pointer;color:var(--m)}aside button.on{background:var(--a);color:var(--t);font-weight:600}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:12px 28px;border-bottom:1px solid var(--l);flex-wrap:wrap}
+main{padding:28px;min-width:0}.pill{font-size:12px;border:1px solid var(--l);padding:2px 10px;border-radius:20px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#b9b4a8}.dot.on{background:#3f7a5e}.dot.off{background:var(--r)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}.kpi{border:1px solid var(--l);border-radius:4px;padding:18px;min-height:112px}.kpi b{display:block;font:600 2.4rem 'Cormorant Garamond',serif;color:var(--b)}
+.box{min-height:280px}.sk{min-height:260px;border-radius:4px;background:linear-gradient(90deg,var(--a) 25%,#fff 50%,var(--a) 75%);background-size:200% 100%;animation:sh 1.4s infinite}.kpi.sk{min-height:112px}
+@keyframes sh{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.panel{min-height:260px;border:1px dashed var(--l);background:var(--a);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px}.panel.bad{border-style:solid;border-color:#e4c9c9;background:#fbf5f5}
+.tw{overflow-x:auto;border:1px solid var(--l);border-radius:4px}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--l);vertical-align:middle}th{background:var(--a);font-weight:600;font-size:12px}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}.tools input,.tools select{max-width:260px}
+.badge{font-size:12px;background:var(--a);border:1px solid var(--l);padding:1px 8px;border-radius:2px}.badge.g{background:var(--g);color:#fff;border-color:var(--g)}
+#so{position:fixed;inset:0;background:rgba(20,20,19,.45);z-index:50;display:flex;justify-content:flex-end}#so>div{background:#fff;width:min(460px,100%);padding:26px;overflow:auto}
+@media(max-width:820px){#app{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid var(--l)}aside .logo{width:100%;padding-bottom:6px}aside button{width:auto}main{padding:16px}}
+</style></head><body>
+
+<!-- SECURITY NOTE: this page performs NO client-side authorization. The workspace stays hidden until GET /auth/me returns
+     a user with role "admin" from the server. Every /admin/* endpoint MUST re-check the admin role server-side.
+     Editing the DOM in devtools may reveal empty chrome but never data: the API rejects non-admin requests (401/403). -->
+<div id="gate" hidden><div class="gbox"><span class="logo">Ocozan Admin</span>
+<p class="shield">Server-verified administrator credentials required.</p>
+<form id="gf" novalidate><div class="fld"><label for="ge">Email</label><input id="ge" name="email" type="email" autocomplete="username"></div>
+<div class="fld"><label for="gp">Password</label><input id="gp" name="password" type="password" autocomplete="current-password"></div>
+<div class="fld"><label for="go">2FA code (if enabled for your account)</label><input id="go" name="otp_code" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></div>
+<button class="btn dark" style="width:100%">Sign in</button><div id="gm" aria-live="polite"></div></form>
+<p style="margin-top:18px"><a href="home.html" class="muted">Back to public site</a></p></div></div>
+<div id="boot" style="min-height:100vh;display:flex;align-items:center;justify-content:center" class="muted">Verifying session…</div>
+
+<div id="app" hidden><aside><div class="logo">Ocozan</div>
+<button data-t="overview" class="on">Overview</button><button data-t="properties">Residences</button><button data-t="inquiries">Inquiries</button><button data-t="users">Users and security</button><button data-t="ai">AI concierge</button></aside>
+<div><div class="top"><span class="pill"><span class="dot" id="ad"></span> API: <span id="at">Checking</span></span><span id="who" class="muted"></span><a class="btn" href="home.html">View public site</a><button class="btn dark" id="lo">Log Out</button></div>
+<main><div id="view"></div></main></div></div>
+<div id="so" hidden></div>
+
+<script>
+/* ===== API LAYER (same contract as home.html) ===== */
+const API_CONFIG={baseUrl:window.OCOZAN_API_BASE||"/api",timeoutMs:8000};
+const API_BASE_URL=API_CONFIG.baseUrl;
+let authToken=null;try{authToken=sessionStorage.getItem("ocozan_token")}catch(e){}
+class ApiError extends Error{constructor(s,m,d){super(m);this.status=s;this.data=d}}
+const STATUS_MSG={400:"The request was not valid.",401:"Invalid credentials or expired session.",403:"This account is not permitted.",404:"Not found.",409:"Conflict with existing data.",422:"Please check the highlighted details.",429:"Too many requests. Wait a moment and retry.",500:"The server hit a problem. Retry shortly."};
+async function apiRequest(endpoint,opt={}){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),API_CONFIG.timeoutMs),h={"Content-Type":"application/json"};
+ if(authToken)h.Authorization="Bearer "+authToken;
+ try{const r=await fetch(API_BASE_URL+endpoint,{method:opt.method||"GET",headers:h,credentials:"include",signal:c.signal,body:opt.body?JSON.stringify(opt.body):undefined});
+  let d=null;try{d=await r.json()}catch(e){}
+  if(!r.ok)throw new ApiError(r.status,(d&&typeof d.detail==="string"&&d.detail)||(d&&d.message)||STATUS_MSG[r.status]||"Request failed.",d);
+  return d}
+ catch(e){if(e instanceof ApiError)throw e;throw new ApiError(0,e.name==="AbortError"?"The request timed out.":"The Ocozan service is unreachable.")}
+ finally{clearTimeout(t)}}
+const errText=e=>{const d=e.data&&e.data.detail;return e.status===422&&Array.isArray(d)?d.map(x=>(x.loc?x.loc.slice(-1)+": ":"")+(x.msg||x.message)).join(" · "):e.message};
+const setToken=t=>{authToken=t;try{t?sessionStorage.setItem("ocozan_token",t):sessionStorage.removeItem("ocozan_token")}catch(e){}};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(n,c="USD")=>{try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c,maximumFractionDigits:c==="USD"&&n<100?4:0}).format(n)}catch(e){return c+" "+n}};
+const note=(el,k,t)=>{el.innerHTML=`<div class="note ${k}" role="${k==="e"?"alert":"status"}">${esc(t)}</div>`};
+const ui={loading:(b,k)=>b.innerHTML=k==="kpi"?'<div class="kpi sk"></div>'.repeat(4):'<div class="sk"></div>',
+ empty:(b,t,s)=>b.innerHTML=`<div class="panel"><h3>${esc(t)}</h3><p class="muted">${esc(s||"")}</p></div>`,
+ error(b,e,retry){b.innerHTML=`<div class="panel bad" role="alert"><h3>${e.status===0?"Backend offline":"Could not load"}</h3><p>${esc(errText(e))}</p><button class="btn" type="button">Retry</button></div>`;b.querySelector("button").onclick=retry}};
+/* generic table: cols=[[header,row=>safeHtml]] */
+const table=(cols,rows)=>`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const fdate=s=>s?esc(new Date(s).toLocaleString()):"";
+
+/* ===== access gate ===== */
+let ADMIN=null;
+async function boot(){$("#boot").hidden=false;$("#gate").hidden=true;$("#app").hidden=true;
+ try{const u=await apiRequest("/auth/me");$("#boot").hidden=true;
+  if(u&&u.role==="admin"){ADMIN=u;showApp()}else showGate("Signed in, but this account is not an administrator.")}
+ catch(e){$("#boot").hidden=true;showGate(e.status===401?"":e.status===403?"This account is not permitted to access admin.":e.status===0?"The backend is unreachable, so administrator status cannot be verified. Retry when the service is online.":errText(e),e.status===0)}}
+function showGate(msg,retry){$("#app").hidden=true;$("#gate").hidden=false;const m=$("#gm");msg?note(m,"e",msg):m.innerHTML="";
+ if(retry){const b=document.createElement("button");b.className="btn";b.type="button";b.style.marginTop="10px";b.textContent="Retry";b.onclick=boot;m.appendChild(b)}}
+$("#gf").onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target)),m=$("#gm");if(!v.otp_code)delete v.otp_code;
+ if(!/^\S+@\S+\.\S+$/.test(v.email||"")||!v.password)return note(m,"e","Enter your email and password.");
+ try{const d=await apiRequest("/auth/login",{method:"POST",body:v});if(d&&d.token)setToken(d.token);
+  const u=await apiRequest("/auth/me");
+  if(u.role!=="admin"){try{await apiRequest("/auth/logout",{method:"POST"})}catch(x){}setToken(null);return note(m,"e","Signed in, but this account is not an administrator.")}
+  ADMIN=u;$("#gp").value="";showApp()}
+ catch(er){note(m,"e",er.status===401?"Invalid credentials.":er.status===429?"Too many attempts. Wait a minute and retry.":errText(er))}};
+$("#lo").onclick=async()=>{try{await apiRequest("/auth/logout",{method:"POST"})}catch(e){}setToken(null);ADMIN=null;showGate("")};
+
+/* ===== workspace ===== */
+function showApp(){$("#gate").hidden=true;$("#app").hidden=false;$("#who").textContent=ADMIN.name||ADMIN.email;go("overview");ping()}
+async function ping(){const s=(c,t)=>{$("#ad").className="dot "+c;$("#at").textContent=t};try{await apiRequest("/health");s("on","Connected")}catch(e){s("off","Offline")}}
+const T={overview,properties,inquiries,users,ai};
+function go(t){$$("aside button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));$("#view").innerHTML="";T[t]($("#view"))}
+$$("aside button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+
+async function overview(v){v.innerHTML='<h2>Overview</h2><div class="kpis" id="k"></div><div class="box" id="ob"></div>';const k=$("#k"),b=$("#ob");ui.loading(k,"kpi");ui.loading(b);
+ try{const s=await apiRequest("/admin/stats");
+  k.innerHTML=[["Total Residences",s.total_properties],["New Inquiries",s.new_inquiries],["Registered Users",s.registered_users],["AI Conversations",s.ai_conversations]].map(x=>`<div class="kpi"><span class="muted">${x[0]}</span><b>${esc(x[1])}</b></div>`).join("");
+  const rec=s.recent_inquiries||[];
+  b.innerHTML=`<h3 style="margin-bottom:10px">AI usage this month</h3><p class="muted" style="margin-bottom:20px">Average latency ${esc(s.ai_avg_latency_ms??"n/a")} ms · Estimated cost ${money(s.ai_cost_usd_month??0)}</p><h3 style="margin-bottom:10px">Recent inquiries</h3>`+(rec.length?table([["Name",r=>esc(r.name)],["Email",r=>esc(r.email)],["Type",r=>esc(r.inquiry_type)],["Status",r=>`<span class="badge">${esc(r.status)}</span>`],["Received",r=>fdate(r.created_at)]],rec):'<div class="panel"><h3>No inquiries yet</h3><p class="muted">New inquiries from the public site appear here.</p></div>')}
+ catch(e){k.innerHTML="";ui.error(b,e,()=>overview(v))}}
+
+async function properties(v){v.innerHTML='<h2>Residences</h2><div class="tools"><input id="ps" placeholder="Search residences" aria-label="Search"><button class="btn dark" id="pn">Add residence</button></div><div class="box" id="pb"></div>';
+ let q="",rows=[];const b=$("#pb");
+ const load=async()=>{ui.loading(b);try{const d=await apiRequest("/admin/properties"+(q?"?q="+encodeURIComponent(q):""));rows=d.items||[];
+  if(!rows.length)return ui.empty(b,"No residences found","Add your first residence to publish it on the public site.");
+  b.innerHTML=table([["Title",r=>esc(r.title)],["Location",r=>esc(r.neighborhood||r.city)],["Price",r=>money(r.price,r.currency)],["Beds",r=>esc(r.bedrooms)],["Status",r=>`<span class="badge g">${esc(r.status)}</span>`],["",r=>`<button class="btn sm" data-e="${esc(r.id)}">Edit</button> <button class="btn sm danger" data-d="${esc(r.id)}">Delete</button>`]],rows)}
+  catch(e){ui.error(b,e,load)}};
+ let tm;$("#ps").oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value.trim();load()},300)};
+ $("#pn").onclick=()=>pform(null,load);
+ b.onclick=async e=>{const ed=e.target.closest("[data-e]"),de=e.target.closest("[data-d]");
+  if(ed)return pform(rows.find(r=>String(r.id)===ed.dataset.e),load);
+  if(de){if(!de.dataset.sure){de.dataset.sure=1;de.textContent="Confirm delete";return}
+   try{await apiRequest("/admin/properties/"+encodeURIComponent(de.dataset.d),{method:"DELETE"});load()}catch(er){de.textContent=errText(er)}}};
+ load()}
+function pform(p,done){p=p||{};const f=(n,l,t="text",x="")=>`<div class="fld"><label for="f_${n}">${l}</label><input id="f_${n}" name="${n}" type="${t}" value="${esc(x)}"></div>`;
+ const so=$("#so");so.hidden=false;so.innerHTML=`<div><h3 style="margin-bottom:16px">${p.id?"Edit":"Add"} residence</h3><form id="pf" novalidate>${f("title","Title","text",p.title)}${f("neighborhood","Location (neighborhood)","text",p.neighborhood)}${f("city","City","text",p.city)}${f("price","Price","number",p.price)}${f("bedrooms","Bedrooms","number",p.bedrooms)}${f("bathrooms","Bathrooms","number",p.bathrooms)}${f("area_sqft","Area (sqft)","number",p.area_sqft)}
+ <div class="fld"><label for="f_status">Status</label><select id="f_status" name="status">${["available","reserved","sold"].map(s=>`<option ${p.status===s?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div class="fld"><label for="f_images">Image URLs (one per line)</label><textarea id="f_images" name="images" rows="3">${esc((p.images||[]).join("\n"))}</textarea></div>
+ <div class="fld"><label for="f_description">Description</label><textarea id="f_description" name="description" rows="4">${esc(p.description)}</textarea></div>
+ <button class="btn dark">Save residence</button> <button class="btn" type="button" id="pc">Cancel</button><div id="pm"></div></form></div>`;
+ const close=()=>{so.hidden=true;so.innerHTML=""};$("#pc").onclick=close;
+ $("#pf").onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));["price","bedrooms","bathrooms","area_sqft"].forEach(k=>v[k]=Number(v[k]));
+  v.images=v.images.split("\n").map(s=>s.trim()).filter(Boolean);if(!v.title?.trim())return note($("#pm"),"e","Title is required.");
+  try{await apiRequest("/admin/properties"+(p.id?"/"+encodeURIComponent(p.id):""),{method:p.id?"PUT":"POST",body:v});close();done()}catch(er){note($("#pm"),"e",errText(er))}}}
+
+async function inquiries(v){v.innerHTML='<h2>Inquiries and contact</h2><div class="tools"><select id="is" aria-label="Filter status"><option value="">All statuses</option><option>new</option><option>contacted</option><option>scheduled</option><option>closed</option></select></div><div class="box" id="ib"></div>';const b=$("#ib");
+ const load=async()=>{ui.loading(b);try{const s=$("#is").value,d=await apiRequest("/admin/inquiries"+(s?"?status="+s:"")),rows=d.items||[];
+  if(!rows.length)return ui.empty(b,"No inquiries","Nothing matches this filter yet.");
+  b.innerHTML=table([["Name",r=>esc(r.name)],["Contact",r=>esc(r.email)+"<br>"+esc(r.phone||"")],["Type",r=>esc(r.inquiry_type)],["Message",r=>esc((r.message||"").slice(0,90))],["Reference",r=>esc(r.reference_id)],["Status",r=>`<select data-i="${esc(r.id)}">${["new","contacted","scheduled","closed"].map(s=>`<option ${r.status===s?"selected":""}>${s}</option>`).join("")}</select>`]],rows)}
+  catch(e){ui.error(b,e,load)}};
+ $("#is").onchange=load;
+ b.onchange=async e=>{const s=e.target.closest("[data-i]");if(!s)return;s.disabled=true;try{await apiRequest("/admin/inquiries/"+encodeURIComponent(s.dataset.i),{method:"PATCH",body:{status:s.value}})}catch(er){load()}s.disabled=false};
+ load()}
+
+async function users(v){v.innerHTML='<h2>Users and security</h2><div class="box" id="ub"></div>';const b=$("#ub");
+ const load=async()=>{ui.loading(b);try{const d=await apiRequest("/admin/users"),rows=d.items||[];if(!rows.length)return ui.empty(b,"No registered users","Accounts created on the public site appear here.");
+  b.innerHTML=table([["Name",r=>esc(r.name)],["Email",r=>esc(r.email)],["Role",r=>`<span class="badge ${r.role==="admin"?"g":""}">${esc(r.role)}</span>`],["Account",r=>r.is_active?"Active":"Disabled"],["Joined",r=>fdate(r.created_at)],["",r=>`<button class="btn sm" data-u="${esc(r.id)}" data-on="${r.is_active?0:1}">${r.is_active?"Disable":"Enable"}</button>`]],rows)}
+  catch(e){ui.error(b,e,load)}};
+ b.onclick=async e=>{const t=e.target.closest("[data-u]");if(!t)return;t.disabled=true;try{await apiRequest("/admin/users/"+encodeURIComponent(t.dataset.u),{method:"PATCH",body:{is_active:t.dataset.on==="1"}});load()}catch(er){t.textContent=errText(er)}};load()}
+
+async function ai(v){v.innerHTML='<h2>AI concierge</h2><div class="box" id="as" style="margin-bottom:28px"></div><h3 style="margin-bottom:10px">Conversation audit log</h3><div class="box" id="al"></div>';const s=$("#as"),l=$("#al");
+ const loadS=async()=>{ui.loading(s);try{const c=await apiRequest("/admin/ai-settings");
+  s.innerHTML=`<form id="sf" novalidate style="max-width:640px"><div class="fld"><label for="sp">System prompt</label><textarea id="sp" name="system_prompt" rows="5">${esc(c.system_prompt)}</textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fld"><label for="sb">Monthly budget cap (USD)</label><input id="sb" name="monthly_budget_usd" type="number" min="0" step="0.01" value="${esc(c.monthly_budget_usd)}"></div><div class="fld"><label for="sr">Rate limit per minute</label><input id="sr" name="rate_limit_per_minute" type="number" min="1" value="${esc(c.rate_limit_per_minute)}"></div></div><button class="btn dark">Save settings</button><div id="sm"></div></form>`;
+  $("#sf").onsubmit=async e=>{e.preventDefault();const x=Object.fromEntries(new FormData(e.target));x.monthly_budget_usd=Number(x.monthly_budget_usd);x.rate_limit_per_minute=Number(x.rate_limit_per_minute);
+   try{await apiRequest("/admin/ai-settings",{method:"PATCH",body:x});note($("#sm"),"s","Settings saved.")}catch(er){note($("#sm"),"e",errText(er))}}}
+  catch(e){ui.error(s,e,loadS)}};
+ const loadL=async()=>{ui.loading(l);try{const d=await apiRequest("/admin/ai-logs"),rows=d.items||[];if(!rows.length)return ui.empty(l,"No conversations logged","Concierge exchanges appear here once visitors start chatting.");
+  l.innerHTML=table([["Time",r=>fdate(r.created_at)],["Query",r=>esc((r.query||"").slice(0,100))],["Latency",r=>esc(r.latency_ms)+" ms"],["Est. cost",r=>money(r.cost_usd??0)],["Status",r=>`<span class="badge ${r.status_code===429?"":"g"}">${esc(r.status_code===429?"429 rate limited":r.status||r.status_code)}</span>`]],rows)}
+  catch(e){ui.error(l,e,loadL)}};
+ loadS();loadL()}
+
+boot();
+</script></body></html>
